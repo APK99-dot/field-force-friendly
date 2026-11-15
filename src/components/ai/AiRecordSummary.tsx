@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,7 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import {
   Sparkles, RefreshCw, AlertTriangle, Volume2, Pause, Loader2, TrendingUp,
   IndianRupee, ShieldAlert, ListChecks, Package, Truck, MessageSquareQuote,
-  Activity as ActivityIcon, HelpCircle, Handshake, Target,
+  Activity as ActivityIcon, HelpCircle, Handshake, Target, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -206,13 +206,31 @@ export default function AiRecordSummary({ open, onOpenChange, type, recordId, ti
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl w-[96vw] h-[92vh] p-0 gap-0 flex flex-col overflow-hidden">
-        <DialogHeader className="px-4 sm:px-6 py-3 border-b bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
-          <DialogTitle className="flex items-center gap-2 text-base">
-            <Sparkles className="h-4 w-4 text-primary" />
-            AI Summary
-            <span className="text-muted-foreground font-normal truncate">· {result?.title || title || (type === "project" ? "Project" : "Vendor")}</span>
-          </DialogTitle>
+      {/* Phones: full-screen sheet pinned to the edges (no centring transform),
+          header padded below the status bar so the close button is always tappable.
+          sm+: the original centred dialog. */}
+      <DialogContent
+        className={cn(
+          "p-0 gap-0 flex flex-col overflow-hidden [&>button.absolute]:hidden",
+          "left-0 top-0 translate-x-0 translate-y-0 w-screen max-w-none h-[100dvh] rounded-none border-0 max-sm:!animate-none",
+          "sm:left-[50%] sm:top-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:w-[96vw] sm:max-w-4xl sm:h-[92vh] sm:rounded-lg sm:border",
+        )}
+        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+      >
+        <DialogHeader className="shrink-0 px-4 sm:px-6 pb-3 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] border-b bg-gradient-to-r from-primary/10 via-primary/5 to-transparent">
+          <div className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 text-base min-w-0 flex-1 text-left">
+              <Sparkles className="h-4 w-4 text-primary shrink-0" />
+              <span className="shrink-0">AI Summary</span>
+              <span className="text-muted-foreground font-normal truncate">· {result?.title || title || (type === "project" ? "Project" : "Vendor")}</span>
+            </DialogTitle>
+            <DialogClose
+              aria-label="Close AI Summary"
+              className="shrink-0 -mr-1 inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="h-5 w-5" />
+            </DialogClose>
+          </div>
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4">
