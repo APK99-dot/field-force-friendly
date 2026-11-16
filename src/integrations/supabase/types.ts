@@ -6356,6 +6356,10 @@ export type Database = {
         Args: { _object_name: string; _permission: string; _user_id: string }
         Returns: boolean
       }
+      can_view_site: {
+        Args: { _site_id: string; _user_id: string }
+        Returns: boolean
+      }
       convert_lead: {
         Args: { _lead_id: string; _payload: Json }
         Returns: string
@@ -6470,6 +6474,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
       maintenance_cleanup: { Args: never; Returns: string }
       notif_fill: {
         Args: {
