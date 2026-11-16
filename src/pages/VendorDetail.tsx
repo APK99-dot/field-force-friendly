@@ -175,7 +175,7 @@ export default function VendorDetail() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("procurement_orders")
-        .select("id, po_number, requisition_number, order_date, status, total_amount, vendor_id, vendor_ids, expected_delivery_date, created_by, site:project_sites(name), source_type")
+        .select("id, po_number, requisition_number, order_date, status, total_amount, vendor_id, vendor_ids, expected_delivery_date, created_by, site:project_sites(site_name), source_type")
         .or(`vendor_id.eq.${id},vendor_ids.cs.{${id}}`)
         .order("order_date", { ascending: false });
       if (error) throw error;
@@ -561,7 +561,7 @@ export default function VendorDetail() {
               <CardContent className="p-3 flex items-center justify-between gap-2 flex-wrap">
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{r.requisition_number || "—"} <span className="text-muted-foreground">· {r.po_number || "No PO yet"}</span></p>
-                  <p className="text-[11px] text-muted-foreground">{r.site?.name || "—"} · {fmtDate(r.order_date)}</p>
+                  <p className="text-[11px] text-muted-foreground">{r.site?.site_name || "—"} · {fmtDate(r.order_date)}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className="text-[10px]">{r.status}</Badge>
