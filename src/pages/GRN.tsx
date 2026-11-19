@@ -17,8 +17,14 @@ interface GrnRow {
   received_by: string | null;
   remarks: string | null;
   po_id: string;
+  vendor_id: string | null;
   photos?: string[] | null;
-  po?: { po_number: string | null; vendor_id: string | null; site_id: string | null } | null;
+  po?: {
+    po_number: string | null;
+    vendor_id: string | null;
+    site_id: string | null;
+    procurement_items?: { vendor_ids: string[] | null; rate_source_vendor_id: string | null }[] | null;
+  } | null;
 }
 
 export default function GRN() {
@@ -37,7 +43,7 @@ export default function GRN() {
     const [g, v] = await Promise.all([
       supabase
         .from("procurement_grns")
-        .select("id, grn_number, receipt_date, status, received_by, remarks, po_id, photos, po:procurement_orders(po_number, vendor_id, site_id)")
+        .select("id, grn_number, receipt_date, status, received_by, remarks, po_id, vendor_id, photos, po:procurement_orders(po_number, vendor_id, site_id, procurement_items(vendor_ids, rate_source_vendor_id))")
         .order("created_at", { ascending: false }),
       supabase.from("vendors").select("id, name"),
     ]);
@@ -46,6 +52,24 @@ export default function GRN() {
     (v.data || []).forEach((x: any) => { vmap[x.id] = x.name; });
     setVendors(vmap);
     setIsLoading(false);
+  };
+
+  // The vendor is not always on the PO header: a PO sourced line by line keeps
+  // its vendors on the items, and the receipt can carry its own. Reading only
+  // po.vendor_id left those receipts showing "—" while the PO itself showed
+  // the vendor. Same order the PO screen uses: receipt, then PO, then items.
+  const vendorLabel = (r: GrnRow): string => {
+    const ids = r.vendor_id
+      ? [r.vendor_id]
+      : r.po?.vendor_id
+        ? [r.po.vendor_id]
+        : [...new Set(
+            (r.po?.procurement_items || []).flatMap((i) => [
+              ...(i.vendor_ids || []),
+              ...(i.rate_source_vendor_id ? [i.rate_source_vendor_id] : []),
+            ]),
+          )];
+    return ids.map((id) => vendors[id]).filter(Boolean).join(", ");
   };
 
   const filtered = useMemo(() => {
@@ -102,7 +126,7 @@ export default function GRN() {
                       <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${grnStatusColor(r.status)}`}>{r.status}</Badge>
                     </div>
                     <p className="text-xs text-muted-foreground flex items-center gap-1"><CalendarDays className="h-3 w-3" />{r.receipt_date} · PO {r.po?.po_number || "—"}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5 truncate">Vendor: {r.po?.vendor_id ? (vendors[r.po.vendor_id] || "—") : "—"}{r.received_by ? ` · By ${r.received_by}` : ""}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5 truncate">Vendor: {vendorLabel(r) || "—"}{r.received_by ? ` · By ${r.received_by}` : ""}</p>
                     {r.remarks && <p className="text-xs text-muted-foreground mt-0.5 truncate">{r.remarks}</p>}
                   </div>
                   <ChevronRight className="h-5 w-5 text-muted-foreground shrink-0 self-center" />
@@ -117,7 +141,7 @@ export default function GRN() {
         open={detailOpen}
         onOpenChange={setDetailOpen}
         grn={selected}
-        vendorName={selected?.po?.vendor_id ? (vendors[selected.po.vendor_id] || "") : ""}
+        vendorName={selected ? vendorLabel(selected) : ""}
         onSaved={fetchAll}
       />
     </motion.div>

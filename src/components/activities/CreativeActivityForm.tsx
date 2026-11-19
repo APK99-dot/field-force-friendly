@@ -945,8 +945,12 @@ export default function CreativeActivityForm({
   return (
     <TooltipProvider delayDuration={200}>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="p-0 gap-0 w-[calc(100vw-1rem)] sm:w-[min(640px,calc(100vw-2rem))] max-w-none max-h-[92vh] overflow-hidden rounded-2xl border-0 shadow-2xl">
-          <div className="flex min-w-0 max-w-full flex-col max-h-[92vh] overflow-hidden">
+        {/* On phones the dialog is pinned below the status bar and sized to the
+            space left. Centred at 92vh, an installed iOS web app (translucent
+            status bar) pushed the header — and its close button — under the
+            status bar, leaving no way out of the form. Desktop is unchanged. */}
+        <DialogContent className="p-0 gap-0 w-[calc(100vw-1rem)] sm:w-[min(640px,calc(100vw-2rem))] max-w-none max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-1rem)] sm:max-h-[92vh] top-[calc(env(safe-area-inset-top,0px)+0.5rem)] translate-y-0 sm:top-[50%] sm:translate-y-[-50%] overflow-hidden rounded-2xl border-0 shadow-2xl">
+          <div className="flex min-w-0 max-w-full flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-1rem)] sm:max-h-[92vh] overflow-hidden">
             {/* Header */}
             <div className="relative px-4 sm:px-5 py-4 pr-12 bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-pink-600 text-white flex items-center justify-between min-w-0">
               <div className="flex items-center gap-2 min-w-0">
