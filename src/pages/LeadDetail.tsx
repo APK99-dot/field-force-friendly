@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Edit, UserPlus, Phone, Mail, Globe, Building2, MapPin, Briefcase } from "lucide-react";
+import {
+  ArrowLeft, Edit, UserPlus, Phone, Mail, Globe, Building2, MapPin, User, IdCard, Factory, Flag, Megaphone, CalendarDays,
+  type LucideIcon,
+} from "lucide-react";
 import {
   useLead, useLeadStatuses, useSaveLead, useLeadAuditLog, useLeadSources, useEvents, statusColorClasses,
 } from "@/hooks/useLeadsEvents";
@@ -40,13 +43,22 @@ export default function LeadDetail() {
   const changeStatus = (statusId: string) =>
     save.mutateAsync({ id: lead.id, lead_status_id: statusId });
 
-  const Field = ({ icon: Icon, label, value }: any) =>
-    value ? (
-      <div className="flex items-start gap-2 text-sm">
+  const Field = ({ icon: Icon, label, value, className }: { icon: LucideIcon; label: string; value?: ReactNode; className?: string }) => {
+    const empty = value === null || value === undefined || value === "";
+    return (
+      <div className={`flex items-start gap-2 text-sm min-w-0 ${className ?? ""}`}>
         <Icon className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-        <div><div className="text-xs text-muted-foreground">{label}</div><div>{value}</div></div>
+        <div className="min-w-0">
+          <div className="text-xs text-muted-foreground">{label}</div>
+          <div className={`break-words ${empty ? "text-muted-foreground" : ""}`}>{empty ? "—" : value}</div>
+        </div>
       </div>
-    ) : null;
+    );
+  };
+
+  const websiteHref = lead.website
+    ? (/^https?:\/\//i.test(lead.website) ? lead.website : `https://${lead.website}`)
+    : null;
 
   return (
     <div className="p-4 md:p-6 space-y-4 max-w-4xl mx-auto">
@@ -99,33 +111,52 @@ export default function LeadDetail() {
         <TabsContent value="overview" className="space-y-4 mt-4">
           <Card>
             <CardHeader><CardTitle className="text-base">Details</CardTitle></CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Field icon={Mail} label="Email" value={lead.email} />
-              <Field icon={Phone} label="Phone" value={lead.phone} />
-              <Field icon={Globe} label="Website" value={lead.website} />
-              <Field icon={Building2} label="Industry" value={lead.industry} />
-              <Field icon={MapPin} label="Address" value={lead.address} />
-              <Field icon={Briefcase} label="Source" value={source?.name} />
-              {event && (
-                <div className="flex items-start gap-2 text-sm">
-                  <Briefcase className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-                  <div>
-                    <div className="text-xs text-muted-foreground">Related Event</div>
-                    <button className="text-primary hover:underline" onClick={() => nav(`/events/${event.id}`)}>{event.name}</button>
-                  </div>
-                </div>
-              )}
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
+              <Field icon={User} label="Name" value={lead.name} />
+              <Field icon={IdCard} label="Designation" value={lead.title} />
+              <Field icon={Building2} label="Company" value={lead.company} />
+              <Field icon={Factory} label="Industry" value={lead.industry} />
+              <Field
+                icon={Mail}
+                label="Email"
+                value={lead.email && <a href={`mailto:${lead.email}`} className="text-primary hover:underline">{lead.email}</a>}
+              />
+              <Field
+                icon={Phone}
+                label="Phone"
+                value={lead.phone && <a href={`tel:${lead.phone}`} className="text-primary hover:underline">{lead.phone}</a>}
+              />
+              <Field
+                icon={Globe}
+                label="Website"
+                value={websiteHref && <a href={websiteHref} target="_blank" rel="noreferrer" className="text-primary hover:underline">{lead.website}</a>}
+              />
+              <Field icon={Flag} label="Status" value={currentStatus?.name} />
+              <Field icon={Megaphone} label="Source" value={source?.name} />
+              <Field
+                icon={CalendarDays}
+                label="Related Event"
+                value={event && <button className="text-primary hover:underline text-left" onClick={() => nav(`/events/${event.id}`)}>{event.name}</button>}
+              />
+              <Field
+                icon={MapPin}
+                label="Address"
+                value={lead.address && <span className="whitespace-pre-wrap">{lead.address}</span>}
+                className="md:col-span-2"
+              />
             </CardContent>
           </Card>
 
-          {lead.researched_information && (
-            <Card>
-              <CardHeader><CardTitle className="text-base">Researched Information</CardTitle></CardHeader>
-              <CardContent>
+          <Card>
+            <CardHeader><CardTitle className="text-base">Researched Information</CardTitle></CardHeader>
+            <CardContent>
+              {lead.researched_information ? (
                 <div className="text-sm whitespace-pre-wrap leading-relaxed">{lead.researched_information}</div>
-              </CardContent>
-            </Card>
-          )}
+              ) : (
+                <div className="text-sm text-muted-foreground">—</div>
+              )}
+            </CardContent>
+          </Card>
 
           {lead.business_card_url && (
             <Card>
